@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Sorting Visualizer</title>
+    <style>
+        :root {
+            --bg-1: #0a1828;
+            --bg-2: #09111f;
+            --panel: #11243d;
+            --panel-border: #244a73;
+            --text-main: #f4f9ff;
+            --text-muted: #b8c9dd;
+            --accent: #ffb347;
+            --bar-default: #63b3ff;
+            --bar-compare: #ff5f56;
+            --bar-current: #ffd166;
+            --bar-sorted: #3ddc97;
+            --danger: #ff6b6b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            color: var(--text-main);
+            background:
+                radial-gradient(circle at 20% 20%, #15365d 0%, transparent 30%),
+                radial-gradient(circle at 80% 0%, #26466f 0%, transparent 25%),
+                linear-gradient(150deg, var(--bg-1), var(--bg-2));
+            padding: 24px;
+        }
+
+        .app {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            gap: 20px;
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(17, 36, 61, 0.95), rgba(10, 26, 43, 0.95));
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+        }
+
+        .title-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            font-size: clamp(1.5rem, 4vw, 2.4rem);
+            letter-spacing: 0.4px;
+        }
+
+        .sub {
+            color: var(--text-muted);
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+
+        .field {
+            display: grid;
+            gap: 6px;
+        }
+
+        .field label {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        select,
+        input[type="range"],
+        button {
+            width: 100%;
+        }
+
+        select,
+        button {
+            border: 1px solid #36608d;
+            border-radius: 10px;
+            background: #14304f;
+            color: var(--text-main);
+            padding: 10px 12px;
+            font-size: 0.95rem;
+        }
+
+        button {
+            cursor: pointer;
+            transition: transform 120ms ease, filter 120ms ease;
+            font-weight: 600;
+        }
+
+        button:hover:enabled {
+            transform: translateY(-1px);
+            filter: brightness(1.08);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c3f, #ffb84d);
+            color: #1c1c1c;
+            border-color: #f8c06c;
+        }
+
+        .btn-secondary {
+            background: #1a3b60;
+        }
+
+        .bars-card {
+            min-height: 420px;
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 14px;
+        }
+
+        .status {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.94rem;
+            color: var(--text-muted);
+        }
+
+        .bars {
+            height: 340px;
+            border: 1px solid rgba(122, 169, 219, 0.25);
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            background: linear-gradient(180deg, rgba(5, 18, 31, 0.45), rgba(6, 12, 22, 0.6));
+            overflow: hidden;
+        }
+
+        .bar {
+            flex: 1;
+            border-radius: 6px 6px 0 0;
+            background: var(--bar-default);
+            transition: height 140ms linear, background 120ms ease;
+            min-width: 4px;
+        }
+
+        .bar.compare {
+            background: var(--bar-compare);
+        }
+
+        .bar.current {
+            background: var(--bar-current);
+        }
+
+        .bar.sorted {
+            background: var(--bar-sorted);
+        }
+
+        .legend {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot.compare { background: var(--bar-compare); }
+        .dot.current { background: var(--bar-current); }
+        .dot.sorted { background: var(--bar-sorted); }
+        .dot.normal { background: var(--bar-default); }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 10px;
+        }
+
+        .algo-card {
+            border: 1px solid rgba(110, 160, 210, 0.35);
+            border-radius: 12px;
+            padding: 12px;
+            background: rgba(18, 35, 57, 0.8);
+        }
+
+        .algo-card h3 {
+            margin-bottom: 6px;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .algo-card p {
+            color: var(--text-muted);
+            line-height: 1.35;
+            font-size: 0.9rem;
+        }
+
+        .algo-card .time {
+            color: var(--accent);
+            margin-top: 6px;
+            font-weight: 700;
+            font-size: 0.88rem;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 14px;
+            }
+
+            .bars {
+                gap: 2px;
+                height: 280px;
+            }
+
+            .bar {
+                min-width: 2px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="app">
+        <section class="card">
+            <div class="title-wrap">
+                <div>
+                    <h1>Sorting Visualizer</h1>
+                    <p class="sub">Watch comparisons, swaps, and placements happen in real time.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="controls">
+                <div class="field">
+                    <label for="algorithm">Algorithm</label>
+                    <select id="algorithm">
+                        <option value="bubble">Bubble Sort</option>
+                        <option value="selection">Selection Sort</option>
+                        <option value="insertion">Insertion Sort</option>
+                        <option value="merge">Merge Sort</option>
+                        <option value="quick">Quick Sort</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="size">Array Size: <span id="sizeValue">40</span></label>
+                    <input id="size" type="range" min="10" max="100" value="40">
+                </div>
+
+                <div class="field">
+                    <label for="speed">Speed: <span id="speedValue">50</span> ms</label>
+                    <input id="speed" type="range" min="5" max="200" value="50">
+                </div>
+
+                <div class="field">
+                    <button id="generate" class="btn-secondary">Generate New Array</button>
+                </div>
+
+                <div class="field">
+                    <button id="start" class="btn-primary">Start Sorting</button>
+                </div>
+
+                <div class="field">
+                    <button id="stop" class="btn-secondary" disabled>Stop</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="card bars-card">
+            <div class="status">
+                <span id="statusText">Ready</span>
+                <span id="metrics">Comparisons: 0 | Swaps/Writes: 0</span>
+            </div>
+            <div id="bars" class="bars"></div>
+            <div class="legend">
+                <span class="legend-item"><span class="dot normal"></span>Normal</span>
+                <span class="legend-item"><span class="dot compare"></span>Comparing</span>
+                <span class="legend-item"><span class="dot current"></span>Current Operation</span>
+                <span class="legend-item"><span class="dot sorted"></span>Sorted</span>
+            </div>
+        </section>
+
+        <section class="card info-grid">
+            <article class="algo-card">
+                <h3>Bubble Sort</h3>
+                <p>Repeatedly swaps adjacent elements. Easy to understand, but slow on large arrays.</p>
+                <div class="time">Time: O(n²)</div>
+            </article>
+            <article class="algo-card">
+                <h3>Selection Sort</h3>
+                <p>Picks the smallest element in the unsorted part and places it in the correct position.</p>
+                <div class="time">Time: O(n²)</div>
+            </article>
+            <article class="algo-card">
+                <h3>Insertion Sort</h3>
+                <p>Builds the final sorted array one item at a time. Great for small or nearly sorted data.</p>
+                <div class="time">Time: O(n²), best: O(n)</div>
+            </article>
+            <article class="algo-card">
+                <h3>Merge Sort</h3>
+                <p>Divide-and-conquer approach: split, recursively sort, then merge sorted halves.</p>
+                <div class="time">Time: O(n log n)</div>
+            </article>
+            <article class="algo-card">
+                <h3>Quick Sort</h3>
+                <p>Chooses a pivot and partitions the array around it, then recursively sorts partitions.</p>
+                <div class="time">Time: O(n log n) average</div>
+            </article>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
